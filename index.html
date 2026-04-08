@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Objeções - PH Motors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .objection-card {
+            transition: all 0.3s ease;
+        }
+
+        .objection-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-pill {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-pill.active {
+            background-color: #1e40af;
+            color: white;
+        }
+
+        .highlight {
+            background-color: #fef3c7;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white py-8 px-4 shadow-lg">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left mb-4 md:mb-0">
+                <h1 class="text-3xl font-bold tracking-tight">PH MOTORS</h1>
+                <p class="text-blue-200 uppercase tracking-widest text-sm">Manual de Contorno de Objeções</p>
+            </div>
+            <div class="relative w-full md:w-96">
+                <input type="text" id="searchInput" placeholder="Buscar objeção (ex: preço, esposa, taxa)..." 
+                       class="w-full py-3 px-12 rounded-full text-gray-900 focus:outline-none focus:ring-4 focus:ring-blue-500 shadow-inner">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-gray-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <!-- Categorias -->
+        <div class="flex flex-wrap gap-2 mb-8 justify-center">
+            <span class="category-pill active bg-white border border-gray-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100" onclick="filterCategory('all')">Todas</span>
+            <span class="category-pill bg-white border border-gray-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100" onclick="filterCategory('preco')">Preço e Valor</span>
+            <span class="category-pill bg-white border border-gray-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100" onclick="filterCategory('usado')">Avaliação de Usado</span>
+            <span class="category-pill bg-white border border-gray-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100" onclick="filterCategory('financiamento')">Financiamento</span>
+            <span class="category-pill bg-white border border-gray-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100" onclick="filterCategory('tempo')">Tempo e Decisão</span>
+            <span class="category-pill bg-white border border-gray-300 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100" onclick="filterCategory('veiculo')">O Veículo</span>
+        </div>
+
+        <!-- Grid de Objeções -->
+        <div id="objectionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- As objeções serão inseridas via JavaScript -->
+        </div>
+
+        <div id="noResults" class="hidden text-center py-20">
+            <i class="fa-regular fa-face-frown text-5xl text-gray-300 mb-4"></i>
+            <p class="text-xl text-gray-500">Nenhuma objeção encontrada com esses termos.</p>
+        </div>
+    </main>
+
+    <footer class="bg-gray-100 border-t mt-12 py-8 text-center text-gray-500 text-sm">
+        <p>© 2024 PH Motors - Material de Treinamento Interno</p>
+        <p>A persistência é o caminho do êxito.</p>
+    </footer>
+
+    <script>
+        const objections = [
+            // CATEGORIA: PREÇO E VALOR
+            { cat: 'preco', obj: "Está muito caro.", res: "Eu entendo. O preço é um ponto importante, mas deixe-me mostrar por que este carro vale cada centavo. Ele possui o histórico de revisões completo e garantia de procedência que a concorrência não oferece. Qual valor você tinha em mente?" },
+            { cat: 'preco', obj: "Vi um igual mais barato em outra loja.", res: "É possível encontrar carros parecidos, mas em seminovos, o estado de conservação muda tudo. Esse veículo passou por uma inspeção de 150 itens. O outro tem garantia total também?" },
+            { cat: 'preco', obj: "Não tenho todo esse dinheiro.", res: "Trabalhamos com diversas formas de pagamento. Podemos ajustar a entrada ou tentar um plano de financiamento que caiba no seu bolso sem comprometer sua renda." },
+            { cat: 'preco', obj: "O desconto foi muito baixo.", res: "Nossa margem é estreita justamente para já anunciar o carro com o preço mais competitivo do mercado. O que eu consigo fazer para fecharmos agora é incluir o próximo IPVA/Transferência." },
+            { cat: 'preco', obj: "Vou esperar o preço baixar.", res: "O mercado de usados está muito aquecido. Carros com essa quilometragem e estado não param no pátio. Se esperar, corre o risco de perder a oportunidade." },
+            { cat: 'preco', obj: "A manutenção desse carro é cara.", res: "Pelo contrário, esse modelo é conhecido pela robustez e peças compartilhadas. Além disso, ele é muito valorizado na revenda justamente pelo baixo custo de manutenção." },
+            { cat: 'preco', obj: "O seguro dele deve ser uma fortuna.", res: "Podemos fazer uma cotação agora mesmo com nosso corretor parceiro. Geralmente, este perfil de veículo tem um dos melhores custos-benefícios de seguro da categoria." },
+            { cat: 'preco', obj: "Achei o valor da parcela alto.", res: "Se dividirmos a diferença da parcela pelo número de dias do mês, dá menos que um café por dia. Vale a pena abrir mão do conforto e segurança que sua família merece por esse valor?" },
+            { cat: 'preco', obj: "Não quero pagar juros.", res: "Entendo perfeitamente. Mas considere que você mantém seu capital investido rendendo e usufrui do bem agora. O reajuste da tabela FIPE pode ser maior que o juro que você pagará." },
+
+            // CATEGORIA: AVALIAÇÃO DE USADO
+            { cat: 'usado', obj: "Meu carro vale mais que isso na FIPE.", res: "A tabela FIPE é uma referência para venda entre particulares. Para a loja aceitar o seu carro, temos custos de revisão, impostos, garantia e margem de revenda. Estamos pagando o melhor valor de mercado para repasse." },
+            { cat: 'usado', obj: "Na outra loja pagaram mais no meu usado.", res: "Muitas vezes a outra loja aumenta o valor do seu usado, mas tira o desconto do carro que você está comprando. Aqui trabalhamos com transparência: preço real no nosso e avaliação justa no seu." },
+            { cat: 'usado', obj: "Vou vender no particular primeiro.", res: "No particular você terá que lidar com visitas de estranhos, riscos de golpes e a demora na venda. Aqui você sai de carro novo hoje, sem dor de cabeça." },
+            { cat: 'usado', obj: "Meu carro está impecável, vale mais.", res: "Realmente seu carro está bem cuidado. Por isso, consegui uma condição especial na avaliação. No entanto, ainda precisaremos investir em laudo e preparação para a revenda." },
+            { cat: 'usado', obj: "A avaliação foi muito baixa.", res: "Entendo sua frustração, mas leve em conta que estamos quitando seu débito (se houver) e assumindo toda a responsabilidade mecânica do veículo." },
+
+            // CATEGORIA: FINANCIAMENTO
+            { cat: 'financiamento', obj: "A taxa de juros está alta.", res: "As taxas acompanham o mercado nacional. Porém, como a PH Motors tem parceria com os maiores bancos, consegui uma taxa exclusiva para este modelo hoje." },
+            { cat: 'financiamento', obj: "Não gosto de fazer dívidas longas.", res: "Podemos trabalhar com um plano de 24 meses ou até amortizações de trás para frente, onde você economiza muito nos juros se pagar adiantado." },
+            { cat: 'financiamento', obj: "Vou ver com meu banco primeiro.", res: "Geralmente os bancos de varejo demoram mais e pedem mais burocracia. Nossa aprovação é imediata e as taxas são competitivas. Vamos rodar uma ficha sem compromisso?" },
+            { cat: 'financiamento', obj: "Meu crédito não é muito bom.", res: "Trabalhamos com bancos especialistas em diversos perfis de crédito. O 'não' nós já temos, vamos tentar o 'sim'?" },
+            { cat: 'financiamento', obj: "Quero dar meu carro de entrada e não quero parcelas.", res: "Podemos buscar um modelo um pouco mais em conta ou tentar uma pequena volta no cartão de crédito em 12x para você não ficar descapitalizado." },
+
+            // CATEGORIA: TEMPO E DECISÃO
+            { cat: 'tempo', obj: "Vou pensar e te aviso.", res: "Com certeza, decisão importante precisa de calma. Mas me diga: o que exatamente você precisa pensar? É o carro ou a condição financeira? Se for o carro, vamos dar mais uma volta?" },
+            { cat: 'tempo', obj: "Tenho que falar com minha esposa/marido.", res: "Perfeito! Que tal levarmos o carro até sua casa agora para ela/ele ver? Ou podemos fazer uma chamada de vídeo e eu mostro todos os detalhes?" },
+            { cat: 'tempo', obj: "Não tenho pressa para comprar.", res: "Entendo, mas o carro que você gostou tem muita procura. Se eu receber um sinal agora, eu garanto que ele não será vendido enquanto você decide os detalhes finais." },
+            { cat: 'tempo', obj: "Estou apenas olhando.", res: "Sem problemas! Olhar é o primeiro passo. Qual estilo de carro você mais gosta? Posso te mostrar as melhores opções de custo-benefício que temos hoje." },
+            { cat: 'tempo', obj: "Vou esperar o feirão do mês que vem.", res: "Nos feirões os preços costumam subir para depois darem 'desconto'. As melhores oportunidades reais aparecem justamente quando o pátio está calmo, como hoje." },
+            { cat: 'tempo', obj: "Preciso de uns dois dias.", res: "Eu entendo. Mas se eu te der um motivo para fecharmos hoje, como o tanque cheio ou a transferência grátis, conseguimos assinar o pedido?" },
+
+            // CATEGORIA: O VEÍCULO
+            { cat: 'veiculo', obj: "A quilometragem está alta.", res: "A quilometragem é de estrada, o que desgasta muito menos o motor do que o anda e para da cidade. Além disso, todas as revisões foram feitas na concessionária." },
+            { cat: 'veiculo', obj: "Não gostei dessa cor.", res: "A cor é uma preferência pessoal, mas essa cor específica ajuda muito na revenda futura por ser discreta e elegante. No sol, ela fica ainda mais bonita, quer ver?" },
+            { cat: 'veiculo', obj: "O porta-malas é pequeno.", res: "Para o dia a dia ele atende muito bem. Se precisar de mais espaço em viagens, podemos instalar um rack de teto. O benefício de ser um carro compacto para estacionar compensa, não acha?" },
+            { cat: 'veiculo', obj: "Esse carro bebe muito combustível.", res: "Este modelo tem o selo de eficiência do INMETRO. Além disso, o motor é moderno e entrega potência sem sacrificar o consumo se dirigido da forma correta." },
+            { cat: 'veiculo', obj: "Dizem que esse câmbio dá problema.", res: "Houve boatos em versões antigas, mas este modelo já é a versão atualizada e corrigida pela fábrica. Além disso, nossa garantia PH Motors cobre câmbio e motor." },
+            { cat: 'veiculo', obj: "O espaço traseiro é apertado.", res: "Para dois adultos ou cadeirinhas de criança é ideal. Vamos sentar lá atrás para você ver que, com o ajuste certo dos bancos, fica bem confortável?" },
+            { cat: 'veiculo', obj: "O carro tem um detalhe no para-choque.", res: "Bem observado! Como é um seminovo, pequenos detalhes podem ocorrer. Mas não se preocupe, entregaremos o carro com esse detalhe corrigido e polido." },
+            { cat: 'veiculo', obj: "Não conheço bem essa marca.", res: "É uma das marcas que mais cresce no mundo, com tecnologia de ponta. Quem compra uma vez, dificilmente troca de marca. Vamos fazer o teste drive para você sentir a qualidade?" },
+            { cat: 'veiculo', obj: "O interior é muito simples.", res: "O foco deste modelo é a durabilidade e a praticidade. É um carro feito para não dar dor de cabeça. O que ele não tem de luxo, ele entrega em economia e revenda." },
+            { cat: 'veiculo', obj: "É muito baixo, vai raspar em tudo.", res: "A suspensão foi projetada para nossas estradas. No teste drive, vamos passar por algumas lombadas para você ver como ele se comporta bem." },
+
+            // ADICIONAIS E MISTAS
+            { cat: 'veiculo', obj: "O pneu está gasto.", res: "Se fecharmos o negócio hoje, eu me comprometo a trocar os pneus dianteiros por novos ou te dar o desconto equivalente." },
+            { cat: 'tempo', obj: "Vou ver outros carros antes.", res: "É justo. Mas lembre-se que o estado de conservação deste aqui é único. Se você encontrar outro, dificilmente terá essa procedência. O que falta para esse ser o escolhido?" },
+            { cat: 'preco', obj: "Não consigo dar entrada agora.", res: "Podemos parcelar sua entrada em até 18x no cartão de crédito. Assim você não mexe na sua reserva de emergência." },
+            { cat: 'usado', obj: "O avaliador demorou muito.", res: "Peço desculpas pela demora, mas nossa avaliação é criteriosa justamente para podermos oferecer a melhor oferta possível com segurança." },
+            { cat: 'veiculo', obj: "Esse carro é muito visado para roubo.", res: "Hoje em dia, a tecnologia de rastreamento e seguros resolvem isso. Além disso, este modelo específico tem itens de segurança que dificultam furtos." },
+            { cat: 'preco', obj: "O IPVA está vencendo.", res: "Excelente ponto. Se fecharmos hoje, a PH Motors assume o IPVA proporcional deste ano para você." },
+            { cat: 'financiamento', obj: "Não quero alienar o veículo.", res: "Podemos tentar uma linha de crédito pessoal ou parcelamento direto no cartão, onde o carro fica livre de alienação." },
+            { cat: 'veiculo', obj: "O painel é digital demais, não gosto.", res: "É uma questão de costume, em uma semana você vai amar a praticidade. Tudo está ao alcance das mãos e é muito intuitivo." },
+            { cat: 'tempo', obj: "Preciso de um carro para ontem.", res: "Então você está no lugar certo! Nossa documentação é rápida e conseguimos liberar o carro em tempo recorde." },
+            { cat: 'preco', obj: "Minha proposta é X (muito abaixo).", res: "Infelizmente por esse valor eu não consigo cobrir nem o custo de aquisição do carro. Mas se você subir um pouco e eu conseguir um brinde, chegamos num meio termo?" },
+            { cat: 'veiculo', obj: "O carro é muito grande, minha esposa vai ter dificuldade.", res: "Ele possui sensores e câmera de ré que facilitam muito. Quer trazer ela aqui para ela manobrar e ver como é fácil?" },
+            { cat: 'tempo', obj: "Vou esperar virar o ano para pegar modelo novo.", res: "No início do ano os preços costumam subir e a tabela FIPE do seu usado vai cair. O melhor momento financeiro é agora." },
+            { cat: 'veiculo', obj: "O carro é de leilão?", res: "Absolutamente não. Todos os nossos carros possuem laudo cautelar aprovado 100%. Posso te mostrar o documento agora." },
+            { cat: 'veiculo', obj: "Sinto um barulho estranho na suspensão.", res: "Nossos carros são revisados, mas faremos uma nova checagem com o mecânico agora mesmo para garantir sua total satisfação." },
+            { cat: 'financiamento', obj: "Quero pagar em 60x.", res: "Conseguimos fazer em 60x, mas o juro total acaba sendo maior. Que tal tentarmos 48x com uma entrada um pouco maior para você economizar?" },
+            { cat: 'preco', obj: "A economia está incerta para gastar agora.", res: "Em tempos de incerteza, investir em um bem durável e de fácil liquidez como um carro é uma forma de proteger seu patrimônio." }
+        ];
+
+        const grid = document.getElementById('objectionsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const noResults = document.getElementById('noResults');
+        const pills = document.querySelectorAll('.category-pill');
+
+        let currentCategory = 'all';
+
+        function renderObjections(filter = '') {
+            grid.innerHTML = '';
+            let count = 0;
+            const searchTerm = filter.toLowerCase();
+
+            objections.forEach(item => {
+                const matchesSearch = item.obj.toLowerCase().includes(searchTerm) || item.res.toLowerCase().includes(searchTerm);
+                const matchesCategory = currentCategory === 'all' || item.cat === currentCategory;
+
+                if (matchesSearch && matchesCategory) {
+                    count++;
+                    const card = document.createElement('div');
+                    card.className = 'objection-card bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col h-full';
+                    
+                    // Highlighting
+                    let displayObj = item.obj;
+                    let displayRes = item.res;
+                    if(searchTerm && searchTerm.length > 2) {
+                        const reg = new RegExp(`(${searchTerm})`, 'gi');
+                        displayObj = item.obj.replace(reg, '<span class="highlight">$1</span>');
+                        displayRes = item.res.replace(reg, '<span class="highlight">$1</span>');
+                    }
+
+                    card.innerHTML = `
+                        <div class="mb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-1 rounded">${item.cat}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-3 flex items-start">
+                            <i class="fa-solid fa-circle-question text-red-500 mt-1 mr-2 flex-shrink-0"></i>
+                            "${displayObj}"
+                        </h3>
+                        <div class="bg-gray-50 p-4 rounded-lg border-l-4 border-green-500 flex-grow">
+                            <p class="text-gray-700 leading-relaxed italic">
+                                <i class="fa-solid fa-comment-dots text-green-600 mr-1"></i>
+                                ${displayRes}
+                            </p>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+
+            noResults.classList.toggle('hidden', count > 0);
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            pills.forEach(p => {
+                p.classList.remove('active', 'bg-blue-900', 'text-white');
+                if(p.innerText.toLowerCase().includes(cat) || (cat === 'all' && p.innerText === 'Todas')) {
+                    p.classList.add('active');
+                }
+            });
+            renderObjections(searchInput.value);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            renderObjections(e.target.value);
+        });
+
+        // Inicialização
+        renderObjections();
+
+    </script>
+</body>
+</html>
